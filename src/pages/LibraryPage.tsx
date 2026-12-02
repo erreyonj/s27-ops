@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ComponentLinesModal,
@@ -18,6 +18,19 @@ import {
 type EditTarget =
   | { kind: "component"; id: string }
   | { kind: "item"; id: string };
+
+/** Canonical grocery stores for the ingredient dropdown. Live values merge in too. */
+const KNOWN_STORES = [
+  "Amazon",
+  "Costco",
+  "Hy-Vee",
+  "Pantry",
+  "Pick n Save",
+  "Restaurant Depot",
+  "Target",
+  "Walmart",
+  "Woodman's",
+] as const;
 
 function money(n: number): string {
   return `$${n.toFixed(2)}`;
@@ -43,11 +56,28 @@ export function LibraryPage() {
   const [kitCategory, setKitCategory] = useState<Category>("dough");
   const [kitSaving, setKitSaving] = useState(false);
   const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
+  const [editingNameId, setEditingNameId] = useState<string | null>(null);
+  const [nameDraft, setNameDraft] = useState("");
+  const [savingIngId, setSavingIngId] = useState<string | null>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
   const ingName = useMemo(() => {
     const m = new Map(data!.ingredients.map((i) => [i.id, i.name]));
     return (id: string) => m.get(id) ?? id;
   }, [data]);
+
+  const storeOptions = useMemo(() => {
+    const fromData = data!.ingredients
+      .map((i) => i.suggestedStore)
+      .filter((s): s is string => !!s && s.trim() !== "");
+    return Array.from(new Set([...KNOWN_STORES, ...fromData])).sort((a, b) =>
+      a.localeCompare(b)
+    );
+  }, [data]);
+
+  useEffect(() => {
+    if (editingNameId) nameInputRef.current?.focus();
+  }, [editingNameId]);
 
   const compById = useMemo(
     () => new Map(data!.components.map((c) => [c.id, c])),
@@ -102,6 +132,51 @@ export function LibraryPage() {
     delete next[id];
     setDraft(next);
     await refresh();
+  }
+
+  function beginNameEdit(id: string, current: string) {
+    setEditingNameId(id);
+    setNameDraft(current);
+  }
+
+  function cancelNameEdit() {
+    setEditingNameId(null);
+    setNameDraft("");
+  }
+
+  async function commitNameEdit(id: string) {
+    const ing = data!.ingredients.find((i) => i.id === id);
+    if (!ing) {
+      cancelNameEdit();
+      return;
+    }
+    const next = nameDraft.trim();
+    if (!next || next === ing.name) {
+      cancelNameEdit();
+      return;
+    }
+    setSavingIngId(id);
+    try {
+      await repo.upsertIngredient({ ...ing, name: next });
+      cancelNameEdit();
+      await refresh();
+    } finally {
+      setSavingIngId(null);
+    }
+  }
+
+  async function saveStore(id: string, store: string) {
+    const ing = data!.ingredients.find((i) => i.id === id);
+    if (!ing) return;
+    const suggestedStore = store === "" ? null : store;
+    if ((ing.suggestedStore ?? null) === suggestedStore) return;
+    setSavingIngId(id);
+    try {
+      await repo.upsertIngredient({ ...ing, suggestedStore });
+      await refresh();
+    } finally {
+      setSavingIngId(null);
+    }
   }
 
   async function setPublishToSite(id: string, publishToSite: boolean) {
@@ -468,8 +543,9 @@ export function LibraryPage() {
         <div className="card">
           <h3 style={{ marginTop: 0 }}>Ingredient pack prices</h3>
           <p className="note-inline">
-            {pricedCount} of {data!.ingredients.length} priced. Weight packs in grams (1 lb ={" "}
-            {Math.round(G_PER_LB)} g); count packs by count; spices may be per teaspoon.
+            {pricedCount} of {data!.ingredients.length} priced. Double-click a name to rename;
+            store saves on change. Weight packs in grams (1 lb = {Math.round(G_PER_LB)} g);
+            count packs by count; spices may be per teaspoon.
           </p>
           <table>
             <thead>
@@ -498,13 +574,58 @@ export function LibraryPage() {
                         ? `${money(cost)}/tsp`
                         : `${money(cost)}/ea`;
                 const dirty = draft[ing.id] != null;
+                const editingName = editingNameId === ing.id;
+                const busy = savingIngId === ing.id;
                 return (
                   <tr key={ing.id}>
                     <td>
-                      <strong>{ing.name}</strong>
+                      {editingName ? (
+                        <input
+                          ref={nameInputRef}
+                          type="text"
+                          className="ing-name-input"
+                          value={nameDraft}
+                          disabled={busy}
+                          aria-label="Ingredient name"
+                          onChange={(e) => setNameDraft(e.target.value)}
+                          onBlur={() => void commitNameEdit(ing.id)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              void commitNameEdit(ing.id);
+                            } else if (e.key === "Escape") {
+                              e.preventDefault();
+                              cancelNameEdit();
+                            }
+                          }}
+                        />
+                      ) : (
+                        <strong
+                          className="ing-name-editable"
+                          title="Double-click to rename"
+                          onDoubleClick={() => beginNameEdit(ing.id, ing.name)}
+                        >
+                          {ing.name}
+                        </strong>
+                      )}
                       <div className="note-inline">{ing.packageSize ?? ""}</div>
                     </td>
-                    <td className="muted">{ing.suggestedStore ?? "—"}</td>
+                    <td>
+                      <select
+                        className="ing-store-select"
+                        value={ing.suggestedStore ?? ""}
+                        disabled={busy}
+                        aria-label={`Store for ${ing.name}`}
+                        onChange={(e) => void saveStore(ing.id, e.target.value)}
+                      >
+                        <option value="">—</option>
+                        {storeOptions.map((s) => (
+                          <option key={s} value={s}>
+                            {s}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
                     <td className="num">
                       <input
                         type="number"

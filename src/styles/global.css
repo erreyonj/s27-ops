@@ -591,6 +591,27 @@ tr:last-child td { border-bottom: none; }
   background: color-mix(in srgb, var(--berry) 8%, var(--paper));
 }
 
+.ing-name-editable {
+  cursor: text;
+  border-radius: 4px;
+  outline-offset: 2px;
+}
+.ing-name-editable:hover {
+  background: color-mix(in srgb, var(--berry) 8%, transparent);
+}
+.ing-name-input {
+  font-weight: 700;
+  width: min(100%, 280px);
+  padding: 4px 8px;
+}
+.ing-store-select {
+  width: auto;
+  min-width: 8.5rem;
+  max-width: 12rem;
+  padding: 4px 8px;
+  font-size: 0.9rem;
+}
+
 .edit-lines-scroller {
   margin-top: 12px;
   display: flex;
