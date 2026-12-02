@@ -157,43 +157,6 @@ function CurrentMenuPriceCard({ item }: { item: MenuItem }) {
       <p className="eyebrow">{item.category}</p>
       <h3 style={{ margin: "2px 0 0" }}>{item.name}</h3>
 
-      <h4>Materials</h4>
-      <p style={{ margin: "4px 0" }}>
-        <strong>{money(quote.materials)}</strong>
-        <span className="muted">
-          {" "}
-          for {quote.yieldAmount} {quote.displayUnit}
-        </span>
-      </p>
-      <ul style={{ listStyle: "none", padding: 0, margin: "0 0 10px" }}>
-        {quote.materialsParts.map((p) => (
-          <li key={p.name} className="note-inline">
-            {p.name}: {money(p.batchCost)}
-          </li>
-        ))}
-      </ul>
-
-      <h4>Packaging</h4>
-      <p style={{ margin: "4px 0" }}>
-        <strong>{money(quote.packaging)}</strong>
-        <span className="muted">
-          {" "}
-          · {quote.perUnitCount}× {item.category} kit
-          {quote.subYieldApplied ? ` (one per ${quote.perUnitLabel})` : ""}
-          {quote.packCostPerUnit > 0 ? ` (${money(quote.packCostPerUnit)}/unit)` : ""}
-        </span>
-      </p>
-      <ul style={{ listStyle: "none", padding: 0, margin: "0 0 10px" }}>
-        {quote.packagingParts.map((p) => (
-          <li key={p.name} className="note-inline">
-            {p.qty}× {p.name}: {money(p.lineCost)}
-          </li>
-        ))}
-        {quote.packagingKitMissing && (
-          <li className="note-inline">No kit for this category</li>
-        )}
-      </ul>
-
       <h4>Labor &amp; overrides</h4>
       <div className="pricer-current-fields">
         <label>
@@ -780,45 +743,6 @@ export function PricerPage() {
                 Yield {selected.yieldAmount} {selected.yieldUnit}
                 {selected.assemblyNotes ? ` · ${selected.assemblyNotes}` : ""}
               </p>
-
-              <h4>Materials</h4>
-              <p style={{ margin: "4px 0" }}>
-                <strong>{money(quote.materials)}</strong>
-                <span className="muted">
-                  {" "}
-                  for {quote.yieldAmount} {quote.displayUnit}
-                </span>
-              </p>
-              <ul style={{ listStyle: "none", padding: 0, margin: "0 0 12px" }}>
-                {quote.materialsParts.map((p) => (
-                  <li key={p.name} className="note-inline">
-                    {p.name}: {money(p.batchCost)}
-                  </li>
-                ))}
-              </ul>
-
-              <h4>Packaging</h4>
-              <p style={{ margin: "4px 0" }}>
-                <strong>{money(quote.packaging)}</strong>
-                <span className="muted">
-                  {" "}
-                  · {quote.perUnitCount}× {selected.category} kit
-                  {quote.subYieldApplied ? ` (one per ${quote.perUnitLabel})` : ""}
-                  {quote.packCostPerUnit > 0
-                    ? ` (${money(quote.packCostPerUnit)}/unit)`
-                    : ""}
-                </span>
-              </p>
-              <ul style={{ listStyle: "none", padding: 0, margin: "0 0 12px" }}>
-                {quote.packagingParts.map((p) => (
-                  <li key={p.name} className="note-inline">
-                    {p.qty}× {p.name}: {money(p.lineCost)}
-                  </li>
-                ))}
-                {quote.packagingKitMissing && (
-                  <li className="note-inline">No kit for this category</li>
-                )}
-              </ul>
 
               <h4>Labor &amp; overrides</h4>
               <div

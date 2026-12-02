@@ -461,11 +461,7 @@ export function quoteMenuItem(
   } else if (laborHours === 0) {
     warnings.push("Labor hours zeroed for this item");
   }
-  if (marginInherited) {
-    warnings.push(
-      `Using bakery default margin ${(settings.defaultMarginPct * 100).toFixed(0)}%`
-    );
-  } else if (marginZeroed) {
+  if (marginZeroed) {
     warnings.push("Margin zeroed for this item");
   }
   if (discountInherited && settings.defaultDiscountPct > 0) {
@@ -477,11 +473,6 @@ export function quoteMenuItem(
   }
   if (taxPct === 0) {
     warnings.push("Sales tax is 0%");
-  }
-  if (venmoFeePct > 0 || venmoFeeFixed > 0) {
-    warnings.push(
-      `Venmo fee pass-through ${(venmoFeePct * 100).toFixed(2)}% + $${venmoFeeFixed.toFixed(2)}`
-    );
   }
 
   const displayUnit = (item.yieldUnit || "batch").trim() || "batch";
