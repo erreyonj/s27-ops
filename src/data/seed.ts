@@ -143,6 +143,8 @@ export const seedIngredients: RawIngredient[] = [
   { id: "white-chocolate-bar", name: "White Chocolate Bar", category: "flavor", baseUnit: "g", suggestedStore: null, packageSize: null, roundTo: null, roundLabel: null, packPrice: null, packQty: null, packQtyUnit: null },
   { id: "fresh-cranberries", name: "Fresh Cranberries", category: "produce", baseUnit: "g", suggestedStore: null, packageSize: null, roundTo: null, roundLabel: null, packPrice: null, packQty: null, packQtyUnit: null },
   { id: "cream-of-tartar", name: "Cream of Tartar", category: "dry", baseUnit: "tsp", suggestedStore: null, packageSize: null, roundTo: null, roundLabel: null, packPrice: null, packQty: null, packQtyUnit: null },
+  { id: "greek-yogurt", name: "Greek Yogurt", category: "dairy", baseUnit: "g", suggestedStore: null, packageSize: null, roundTo: null, roundLabel: null, packPrice: null, packQty: null, packQtyUnit: null },
+  { id: "orange-juice", name: "Orange Juice", category: "wet", baseUnit: "g", suggestedStore: null, packageSize: null, roundTo: null, roundLabel: null, packPrice: null, packQty: null, packQtyUnit: null },
 ];
 
 export const seedComponents: ItemComponent[] = [
@@ -1844,6 +1846,31 @@ export const seedComponents: ItemComponent[] = [
       { ingredientId: "mexican-vanilla-extract", qtyText: "2 tsp", detail: "10 g", grams: null, count: null, tsp: 2, sort: 11 },
     ],
   },
+  {
+    id: "comp-cranberry-orange-bread",
+    name: "Cranberry Orange Bread",
+    category: "dough",
+    yieldAmount: 10,
+    yieldUnit: "slices",
+    notes: "Recime · Moist Cranberry Orange Bread with Orange Glaze · 9x5 loaf · glaze inline · serves 10",
+    lines: [
+      { ingredientId: "greek-yogurt", qtyText: "1/2 cup", detail: "100 g · unpriced", grams: 100, count: null, tsp: null, sort: 0 },
+      { ingredientId: "avocado-oil", qtyText: "1/2 cup", detail: "112 g · recipe: avocado, canola, or vegetable", grams: 112, count: null, tsp: null, sort: 1 },
+      { ingredientId: "eggs", qtyText: "2 ea", detail: null, grams: null, count: 2, tsp: null, sort: 2 },
+      { ingredientId: "milk", qtyText: "1/2 cup", detail: "122 g", grams: 122, count: null, tsp: null, sort: 3 },
+      { ingredientId: "granulated-sugar", qtyText: "2/3 cup", detail: "133 g", grams: 133, count: null, tsp: null, sort: 4 },
+      { ingredientId: "mexican-vanilla-extract", qtyText: "1 tsp", detail: "4 g", grams: null, count: null, tsp: 1, sort: 5 },
+      { ingredientId: "orange-juice", qtyText: "1/4 cup", detail: "62 g batter · unpriced", grams: 62, count: null, tsp: null, sort: 6 },
+      { ingredientId: "orange", qtyText: "2 ea", detail: "2 Tbsp batter zest (12 g) + 1 tsp glaze zest (2 g)", grams: null, count: 2, tsp: null, sort: 7 },
+      { ingredientId: "all-purpose-flour", qtyText: "2 cups", detail: "250 g", grams: 250, count: null, tsp: null, sort: 8 },
+      { ingredientId: "kosher-salt", qtyText: "1/2 tsp", detail: "3 g", grams: null, count: null, tsp: 0.5, sort: 9 },
+      { ingredientId: "baking-powder", qtyText: "1 tsp", detail: "5 g", grams: null, count: null, tsp: 1, sort: 10 },
+      { ingredientId: "baking-soda", qtyText: "1/2 tsp", detail: "2 g", grams: null, count: null, tsp: 0.5, sort: 11 },
+      { ingredientId: "fresh-cranberries", qtyText: "1 cup", detail: "100 g fresh or frozen · unpriced", grams: 100, count: null, tsp: null, sort: 12 },
+      { ingredientId: "powdered-sugar", qtyText: "3/4 cup", detail: "94 g glaze", grams: 94, count: null, tsp: null, sort: 13 },
+      { ingredientId: "orange-juice", qtyText: "2 Tbsp", detail: "34 g glaze · unpriced", grams: 34, count: null, tsp: null, sort: 14 },
+    ],
+  },
 ];
 
 export const seedMenuItems: MenuItem[] = [
@@ -2823,7 +2850,7 @@ export const seedMenuItems: MenuItem[] = [
     flavorTag: "almond-croissant-bars",
     isPrimary: false,
     isPlaceholder: false,
-    publishToSite: false,
+    publishToSite: true,
     assemblyNotes: null,
     category: "dough",
     yieldAmount: 9,
@@ -2941,7 +2968,7 @@ export const seedMenuItems: MenuItem[] = [
     flavorTag: "orange-cranberry-cake",
     isPrimary: false,
     isPlaceholder: false,
-    publishToSite: true,
+    publishToSite: false,
     assemblyNotes: "Orange cranberry cake + white chocolate buttercream",
     category: "cake",
     yieldAmount: 1,
@@ -2961,7 +2988,7 @@ export const seedMenuItems: MenuItem[] = [
     flavorTag: "snickerdoodle-cookies",
     isPrimary: false,
     isPlaceholder: false,
-    publishToSite: true,
+    publishToSite: false,
     assemblyNotes: null,
     category: "dough",
     yieldAmount: 6,
@@ -2971,6 +2998,25 @@ export const seedMenuItems: MenuItem[] = [
     discountPct: null,
     components: [
       { componentId: "comp-snickerdoodle-cookies", scale: 1, sort: 0 },
+    ],
+  },
+  {
+    id: "mi-cranberry-orange-bread",
+    name: "Cranberry Orange Bread with Orange Glaze",
+    brandName: "Cranberry Orange Bread",
+    flavorTag: "cranberry-orange-bread",
+    isPrimary: false,
+    isPlaceholder: false,
+    publishToSite: true,
+    assemblyNotes: "9x5 loaf + orange glaze",
+    category: "dough",
+    yieldAmount: 10,
+    yieldUnit: "slices",
+    laborHours: null,
+    marginPct: null,
+    discountPct: null,
+    components: [
+      { componentId: "comp-cranberry-orange-bread", scale: 1, sort: 0 },
     ],
   },
 ];

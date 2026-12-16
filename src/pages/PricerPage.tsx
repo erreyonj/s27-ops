@@ -20,6 +20,12 @@ function pctLabel(n: number): string {
   return `${(n * 100).toFixed(n * 100 === Math.round(n * 100) ? 0 : 1)}%`;
 }
 
+function libraryIngredientsHref(ids: string[]): string {
+  const params = new URLSearchParams({ tab: "ingredients", unpriced: "1" });
+  if (ids.length) params.set("ings", ids.join(","));
+  return `/library?${params.toString()}`;
+}
+
 function draftFromItem(item: MenuItem): QuoteDraft {
   return {
     laborHours: item.laborHours ?? defaultLaborHoursForItem(item),
@@ -320,9 +326,15 @@ function CurrentMenuPriceCard({ item }: { item: MenuItem }) {
                   >
                     <WarnIcon />
                     <span className="warn-tip-panel" role="tooltip">
-                      {quote.warnings.map((w) => (
-                        <span key={w}>{w}</span>
-                      ))}
+                      {quote.warnings.map((w) =>
+                        w.startsWith("Missing ingredient prices") ? (
+                          <Link key={w} to={libraryIngredientsHref(quote.missingIngredientIds)}>
+                            {w}
+                          </Link>
+                        ) : (
+                          <span key={w}>{w}</span>
+                        )
+                      )}
                     </span>
                   </span>
                 )}
@@ -943,11 +955,21 @@ export function PricerPage() {
               </table>
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 12 }}>
-                {quote.warnings.map((w) => (
-                  <span className="pill warn" key={w}>
-                    {w}
-                  </span>
-                ))}
+                {quote.warnings.map((w) =>
+                  w.startsWith("Missing ingredient prices") ? (
+                    <Link
+                      className="pill warn"
+                      key={w}
+                      to={libraryIngredientsHref(quote.missingIngredientIds)}
+                    >
+                      {w}
+                    </Link>
+                  ) : (
+                    <span className="pill warn" key={w}>
+                      {w}
+                    </span>
+                  )
+                )}
               </div>
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>

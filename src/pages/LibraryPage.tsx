@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ComponentLinesModal,
   PencilIcon,
@@ -43,13 +43,34 @@ function legacyPriceNote(notes: string | null | undefined): string | null {
 }
 
 type LibraryTab = "components" | "items" | "ingredients" | "packaging";
+type PriceSort = "none" | "asc" | "desc";
+type PriceCompare = "any" | "lt" | "gt";
+
+function parseLibraryTab(value: string | null): LibraryTab {
+  if (value === "components" || value === "items" || value === "ingredients" || value === "packaging") {
+    return value;
+  }
+  return "components";
+}
 
 export function LibraryPage() {
   const { data, repo, refresh } = useApp();
+  const [searchParams] = useSearchParams();
   const [scale, setScale] = useState(1);
-  const [tab, setTab] = useState<LibraryTab>("components");
+  const [tab, setTab] = useState<LibraryTab>(() => parseLibraryTab(searchParams.get("tab")));
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | "all">("all");
+  const [unpricedOnly, setUnpricedOnly] = useState(() => searchParams.get("unpriced") === "1");
+  const [priceSort, setPriceSort] = useState<PriceSort>("none");
+  const [priceCompare, setPriceCompare] = useState<PriceCompare>("any");
+  const [priceAmount, setPriceAmount] = useState("");
+  const [storeFilter, setStoreFilter] = useState("");
+  const [focusIds, setFocusIds] = useState<string[]>(() =>
+    (searchParams.get("ings") ?? "")
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean)
+  );
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [draft, setDraft] = useState<Record<string, { price: string; qty: string }>>({});
   const [pkgDraft, setPkgDraft] = useState<Record<string, { price: string; qty: string }>>({});
@@ -110,9 +131,38 @@ export function LibraryPage() {
   }, [data, category, q]);
 
   const filteredIngredients = useMemo(() => {
-    if (!q) return data!.ingredients;
-    return data!.ingredients.filter((i) => i.name.toLowerCase().includes(q));
-  }, [data, q]);
+    const focus = new Set(focusIds);
+    const amount = priceAmount.trim() === "" ? null : Number(priceAmount);
+    const list = data!.ingredients.filter((i) => {
+      if (focus.size > 0 && !focus.has(i.id)) return false;
+      if (q && !i.name.toLowerCase().includes(q)) return false;
+      if (unpricedOnly && unitCost(i) != null) return false;
+      if (storeFilter) {
+        const store = i.suggestedStore ?? "";
+        if (storeFilter === "__none__") {
+          if (store) return false;
+        } else if (store !== storeFilter) {
+          return false;
+        }
+      }
+      if (amount != null && Number.isFinite(amount) && priceCompare !== "any") {
+        if (i.packPrice == null) return false;
+        if (priceCompare === "lt" && !(i.packPrice < amount)) return false;
+        if (priceCompare === "gt" && !(i.packPrice > amount)) return false;
+      }
+      return true;
+    });
+    if (priceSort === "none") return list;
+    return list.slice().sort((a, b) => {
+      const ap = a.packPrice;
+      const bp = b.packPrice;
+      if (ap == null && bp == null) return a.name.localeCompare(b.name);
+      if (ap == null) return 1;
+      if (bp == null) return -1;
+      const diff = priceSort === "asc" ? ap - bp : bp - ap;
+      return diff || a.name.localeCompare(b.name);
+    });
+  }, [data, q, unpricedOnly, priceSort, priceCompare, priceAmount, storeFilter, focusIds]);
 
   const pricedCount = data!.ingredients.filter((i) => unitCost(i) != null).length;
 
@@ -320,8 +370,76 @@ export function LibraryPage() {
             }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            style={{ width: "100%", marginBottom: tab === "ingredients" ? 0 : 12 }}
+            style={{ width: "100%", marginBottom: 12 }}
           />
+          {tab === "ingredients" && (
+            <div className="ing-filters">
+              <button
+                type="button"
+                className={unpricedOnly ? "active" : ""}
+                onClick={() => setUnpricedOnly((v) => !v)}
+              >
+                Unpriced
+              </button>
+              <label>
+                Pack price
+                <select
+                  value={priceSort}
+                  aria-label="Sort by pack price"
+                  onChange={(e) => setPriceSort(e.target.value as PriceSort)}
+                >
+                  <option value="none">Unsorted</option>
+                  <option value="asc">Low to high</option>
+                  <option value="desc">High to low</option>
+                </select>
+              </label>
+              <label>
+                Price
+                <span className="ing-price-compare">
+                  <select
+                    value={priceCompare}
+                    aria-label="Pack price comparison"
+                    onChange={(e) => setPriceCompare(e.target.value as PriceCompare)}
+                  >
+                    <option value="any">Any</option>
+                    <option value="lt">Less than</option>
+                    <option value="gt">Greater than</option>
+                  </select>
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    placeholder="$"
+                    aria-label="Pack price amount"
+                    value={priceAmount}
+                    disabled={priceCompare === "any"}
+                    onChange={(e) => setPriceAmount(e.target.value)}
+                  />
+                </span>
+              </label>
+              <label>
+                Store
+                <select
+                  value={storeFilter}
+                  aria-label="Filter by store"
+                  onChange={(e) => setStoreFilter(e.target.value)}
+                >
+                  <option value="">All stores</option>
+                  <option value="__none__">No store</option>
+                  {storeOptions.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {focusIds.length > 0 && (
+                <button type="button" onClick={() => setFocusIds([])}>
+                  Showing {focusIds.length} from pricer · clear
+                </button>
+              )}
+            </div>
+          )}
           {tab !== "ingredients" && (
             <div className="btn-group" style={{ flexWrap: "wrap" }}>
               <button

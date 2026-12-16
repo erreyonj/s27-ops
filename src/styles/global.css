@@ -369,7 +369,7 @@ tr:last-child td { border-bottom: none; }
 .pill.costco { background: #efe7df; color: #6b4f42; border-color: #e0d3c5; }
 .pill.rd { background: #f6ecd6; color: #a07f42; border-color: #ecdcb8; }
 .pill.walmart { background: #f6e3e8; color: #90455b; border-color: #eccdd5; }
-.pill.warn { background: #f6ecd6; color: #a07f42; border-color: #ecdcb8; }
+.pill.warn { background: #f6ecd6; color: #a07f42; border-color: #ecdcb8; text-decoration: none; }
 .pill.rose { background: #f6e3e8; color: #90455b; border-color: #eccdd5; }
 
 .badge {
@@ -604,6 +604,51 @@ tr:last-child td { border-bottom: none; }
   width: min(100%, 280px);
   padding: 4px 8px;
 }
+.ing-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: flex-end;
+}
+.ing-filters > button {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ing-filters > button.active {
+  background: var(--berry);
+  border-color: var(--berry);
+  color: #fff;
+}
+.ing-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+}
+.ing-filters select,
+.ing-filters input {
+  width: auto;
+  min-width: 7.5rem;
+  padding: 6px 10px;
+}
+.ing-price-compare {
+  display: flex;
+  gap: 6px;
+}
+.ing-price-compare input {
+  width: 5.5rem;
+  min-width: 0;
+}
+.warn-tip-panel a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .ing-store-select {
   width: auto;
   min-width: 8.5rem;

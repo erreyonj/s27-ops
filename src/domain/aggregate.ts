@@ -159,6 +159,7 @@ export interface ComponentCost {
   batchCost: number;
   perServing: number;
   missing: string[]; // ingredient names with no price
+  missingIds: string[];
 }
 
 export function componentCost(
@@ -167,6 +168,7 @@ export function componentCost(
 ): ComponentCost {
   let batchCost = 0;
   const missing: string[] = [];
+  const missingIds: string[] = [];
   for (const line of comp.lines) {
     const ing = ingById.get(line.ingredientId);
     if (!ing) continue;
@@ -175,6 +177,7 @@ export function componentCost(
     const cost = unitCost(ing);
     if (cost == null) {
       missing.push(ing.name);
+      missingIds.push(ing.id);
       continue;
     }
     batchCost += qty * cost;
@@ -184,6 +187,7 @@ export function componentCost(
     batchCost,
     perServing: comp.yieldAmount > 0 ? batchCost / comp.yieldAmount : 0,
     missing,
+    missingIds,
   };
 }
 
@@ -193,6 +197,7 @@ export interface MenuItemCost {
   batchCost: number;
   parts: Array<{ name: string; batchCost: number }>;
   missing: string[];
+  missingIds: string[];
 }
 
 export function menuItemCost(
@@ -203,6 +208,7 @@ export function menuItemCost(
   let batchCost = 0;
   const parts: Array<{ name: string; batchCost: number }> = [];
   const missing: string[] = [];
+  const missingIds: string[] = [];
   for (const ref of item.components) {
     const comp = compById.get(ref.componentId);
     if (!comp) continue;
@@ -211,8 +217,15 @@ export function menuItemCost(
     batchCost += part;
     parts.push({ name: comp.name, batchCost: part });
     missing.push(...cost.missing);
+    missingIds.push(...cost.missingIds);
   }
-  return { item, batchCost, parts, missing: [...new Set(missing)] };
+  return {
+    item,
+    batchCost,
+    parts,
+    missing: [...new Set(missing)],
+    missingIds: [...new Set(missingIds)],
+  };
 }
 
 /** Draft overrides for the live calculator (session UI until Commit). */
@@ -340,6 +353,7 @@ export interface MenuItemQuote {
   materials: number;
   materialsParts: Array<{ name: string; batchCost: number }>;
   missingIngredients: string[];
+  missingIngredientIds: string[];
   packaging: number;
   packCostPerUnit: number;
   packagingParts: PackagingCost["parts"];
@@ -508,6 +522,7 @@ export function quoteMenuItem(
       batchCost: p.batchCost,
     })),
     missingIngredients: mats.missing,
+    missingIngredientIds: mats.missingIds,
     packaging: pack.packaging,
     packCostPerUnit: pack.packCostPerUnit,
     packagingParts: pack.parts,
@@ -555,6 +570,7 @@ export function formatRetailForBatch(
 /** Singularize a yield unit for "per cookie" style labels. */
 export function singularYieldUnit(yieldUnit: string): string {
   const unit = yieldUnit.trim() || "unit";
+  if (/cookies$/i.test(unit)) return unit.replace(/cookies$/i, "cookie");
   if (/ies$/i.test(unit)) return unit.replace(/ies$/i, "y");
   if (/ses$/i.test(unit)) return unit.replace(/es$/i, "");
   if (/s$/i.test(unit) && !/ss$/i.test(unit)) return unit.replace(/s$/i, "");
